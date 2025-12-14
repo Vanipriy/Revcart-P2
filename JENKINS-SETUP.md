@@ -15,7 +15,7 @@ cd e:\Revcart
 java -jar jenkins.war --httpPort=8080
 ```
 
-Or run:
+Or use the automated setup script:
 ```cmd
 setup-jenkins.bat
 ```
@@ -159,6 +159,26 @@ type %USERPROFILE%\.jenkins\jenkins.log
 
 ---
 
+## Automated Setup Scripts
+
+### Quick Setup
+```cmd
+# 1. Start Jenkins
+setup-jenkins.bat
+
+# 2. Configure Jenkins (follow prompts)
+configure-jenkins.bat
+
+# 3. Monitor deployment
+monitor-jenkins.bat
+```
+
+### Available Scripts
+- `setup-jenkins.bat` - Start Jenkins server
+- `configure-jenkins.bat` - Configuration guide
+- `monitor-jenkins.bat` - Monitor services and builds
+- `JENKINS-DEPLOYMENT.md` - Complete deployment guide
+
 ## Next Steps After Setup
 
 1. ✅ Jenkins running on http://localhost:8080
@@ -167,3 +187,4 @@ type %USERPROFILE%\.jenkins\jenkins.log
 4. ✅ Pipeline created
 5. ✅ Build successful
 6. → Deploy with Docker: `docker-compose up -d`
+7. → Monitor with: `monitor-jenkins.bat`
