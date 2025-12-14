@@ -20,7 +20,7 @@ pipeline {
                 echo "Starting build #${BUILD_NUMBER}"
                 git branch: 'master',
                     credentialsId: "${GITHUB_CREDENTIALS_ID}",
-                    url: 'https://github.com/pratham20021/Rrevcart_P2.git'
+                    url: 'https://github.com/Vanipriy/Revcart-P2.git'
                 
                 script {
                     env.GIT_COMMIT_SHORT = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
