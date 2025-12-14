@@ -69,7 +69,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/pratham20021/Rrevcart_P2.git
+git clone https://github.com/Vanipriy/Revcart-P2.git
 cd Rrevcart_P2
 ```
 
