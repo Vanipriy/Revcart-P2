@@ -44,7 +44,7 @@ public class PaymentService {
         boolean isValid = razorpayService.verifyPayment(verification);
         
         Payment payment = paymentRepository.findByRazorpayOrderId(verification.getRazorpayOrderId())
-            .orElseThrow(() -> new RuntimeException("Payment not found"));
+            .orElseThrow(() -> new com.revcart.payment.exception.PaymentNotFoundException("Payment not found"));
         
         if (isValid) {
             payment.setStatus(Payment.PaymentStatus.SUCCESS);
@@ -60,7 +60,7 @@ public class PaymentService {
     
     public Payment getPaymentById(Long id) {
         return paymentRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Payment not found"));
+            .orElseThrow(() -> new com.revcart.payment.exception.PaymentNotFoundException("Payment not found with id: " + id));
     }
     
     public List<Payment> getPaymentsByOrderId(Long orderId) {
@@ -77,6 +77,6 @@ public class PaymentService {
             payment.setStatus(Payment.PaymentStatus.REFUNDED);
             return paymentRepository.save(payment);
         }
-        throw new RuntimeException("Only successful payments can be refunded");
+        throw new com.revcart.payment.exception.PaymentProcessingException("Only successful payments can be refunded");
     }
 }

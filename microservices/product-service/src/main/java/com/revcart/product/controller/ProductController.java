@@ -1,5 +1,7 @@
 package com.revcart.product.controller;
 
+import com.revcart.product.exception.InvalidProductDataException;
+import com.revcart.product.exception.ProductNotFoundException;
 import com.revcart.product.model.Product;
 import com.revcart.product.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +54,7 @@ public class ProductController {
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         return productService.getProductById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
     }
     
     @GetMapping("/category/{category}")
@@ -77,50 +79,36 @@ public class ProductController {
     }
     
     @PostMapping
-    public ResponseEntity<?> createProduct(@RequestBody Product product) {
-        try {
-            if (product.getName() == null || product.getName().trim().isEmpty()) {
-                return ResponseEntity.badRequest().body("Product name is required");
-            }
-            if (product.getPrice() == null) {
-                return ResponseEntity.badRequest().body("Product price is required");
-            }
-            
-            Product savedProduct = productService.saveProduct(product);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error creating product: " + e.getMessage());
+    public ResponseEntity<Product> createProduct(@RequestBody Product product) {
+        if (product.getName() == null || product.getName().trim().isEmpty()) {
+            throw new InvalidProductDataException("Product name is required");
         }
+        if (product.getPrice() == null) {
+            throw new InvalidProductDataException("Product price is required");
+        }
+        
+        Product savedProduct = productService.saveProduct(product);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product product) {
-        try {
-            return productService.getProductById(id)
-                    .map(existingProduct -> {
-                        product.setId(id);
-                        Product updatedProduct = productService.saveProduct(product);
-                        return ResponseEntity.ok(updatedProduct);
-                    })
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error updating product: " + e.getMessage());
-        }
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
+        return productService.getProductById(id)
+                .map(existingProduct -> {
+                    product.setId(id);
+                    Product updatedProduct = productService.saveProduct(product);
+                    return ResponseEntity.ok(updatedProduct);
+                })
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
-        try {
-            if (productService.getProductById(id).isPresent()) {
-                productService.deleteProduct(id);
-                return ResponseEntity.ok().build();
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error deleting product: " + e.getMessage());
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        if (productService.getProductById(id).isEmpty()) {
+            throw new ProductNotFoundException("Product not found with id: " + id);
         }
+        productService.deleteProduct(id);
+        return ResponseEntity.ok().build();
     }
     
     @GetMapping("/count")

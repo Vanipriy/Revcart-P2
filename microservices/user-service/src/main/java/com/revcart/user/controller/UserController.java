@@ -1,5 +1,6 @@
 package com.revcart.user.controller;
 
+import com.revcart.user.exception.UserNotFoundException;
 import com.revcart.user.model.User;
 import com.revcart.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +19,19 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.findById(id);
-        return user != null ? ResponseEntity.ok(user) : ResponseEntity.notFound().build();
+        if (user == null) {
+            throw new UserNotFoundException("User not found with id: " + id);
+        }
+        return ResponseEntity.ok(user);
     }
     
     @GetMapping("/email/{email}")
     public ResponseEntity<User> getUserByEmail(@PathVariable String email) {
         User user = userService.findByEmail(email);
-        return user != null ? ResponseEntity.ok(user) : ResponseEntity.notFound().build();
+        if (user == null) {
+            throw new UserNotFoundException("User not found with email: " + email);
+        }
+        return ResponseEntity.ok(user);
     }
     
     @GetMapping
@@ -35,13 +42,19 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user) {
         User updatedUser = userService.updateUser(id, user);
-        return updatedUser != null ? ResponseEntity.ok(updatedUser) : ResponseEntity.notFound().build();
+        if (updatedUser == null) {
+            throw new UserNotFoundException("User not found with id: " + id);
+        }
+        return ResponseEntity.ok(updatedUser);
     }
     
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         boolean deleted = userService.deleteUser(id);
-        return deleted ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+        if (!deleted) {
+            throw new UserNotFoundException("User not found with id: " + id);
+        }
+        return ResponseEntity.ok().build();
     }
     
     @GetMapping("/role/{role}")

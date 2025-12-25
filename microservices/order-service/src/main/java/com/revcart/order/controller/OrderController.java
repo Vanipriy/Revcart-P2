@@ -1,5 +1,7 @@
 package com.revcart.order.controller;
 
+import com.revcart.order.exception.OrderNotFoundException;
+import com.revcart.order.exception.OrderProcessingException;
 import com.revcart.order.model.Order;
 import com.revcart.order.model.OrderStatus;
 import com.revcart.order.service.OrderService;
@@ -16,29 +18,25 @@ public class OrderController {
     private OrderService orderService;
     
     @PostMapping
-    public ResponseEntity<?> createOrder(@RequestBody Order order) {
-        try {
-            System.out.println("\n=== Received Order Request ===");
-            System.out.println("Order userId: " + order.getUserId());
-            System.out.println("Order number: " + order.getOrderNumber());
-            System.out.println("Order total: " + order.getTotalAmount());
-            System.out.println("Coupon code: " + order.getCouponCode());
-            System.out.println("Discount: " + order.getDiscountAmount());
-            System.out.println("Order items count: " + (order.getOrderItems() != null ? order.getOrderItems().size() : 0));
-            
-            Order savedOrder = orderService.createOrder(order);
-            System.out.println("\u2705 Order saved successfully with ID: " + savedOrder.getId());
-            return ResponseEntity.ok(savedOrder);
-        } catch (Exception e) {
-            System.err.println("\u274c Error creating order: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("Error creating order: " + e.getMessage());
+    public ResponseEntity<Order> createOrder(@RequestBody Order order) {
+        if (order.getUserId() == null) {
+            throw new OrderProcessingException("User ID is required");
         }
+        if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
+            throw new OrderProcessingException("Order must contain at least one item");
+        }
+        
+        Order savedOrder = orderService.createOrder(order);
+        return ResponseEntity.ok(savedOrder);
     }
     
     @GetMapping("/{id}")
     public ResponseEntity<Order> getOrderById(@PathVariable Long id) {
-        return ResponseEntity.ok(orderService.getOrderById(id));
+        Order order = orderService.getOrderById(id);
+        if (order == null) {
+            throw new OrderNotFoundException("Order not found with id: " + id);
+        }
+        return ResponseEntity.ok(order);
     }
     
     @GetMapping("/user/{userId}")

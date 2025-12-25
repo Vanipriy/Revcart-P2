@@ -1,7 +1,10 @@
 package com.revcart.payment.controller;
 
+import com.revcart.payment.exception.InvalidPaymentDataException;
+import com.revcart.payment.exception.PaymentProcessingException;
 import com.revcart.payment.model.Payment;
 import com.revcart.payment.service.PaymentService;
+import com.revcart.payment.dto.RazorpayPaymentVerification;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,15 +17,18 @@ public class PaymentController {
     @Autowired
     private PaymentService paymentService;
     
-    @Autowired
-    private com.revcart.payment.service.RazorpayService razorpayService;
-    
     @PostMapping("/create-order")
     public ResponseEntity<?> createOrder(@RequestParam Long orderId, @RequestParam Long userId, @RequestParam Double amount) {
+        if (amount == null || amount <= 0) {
+            throw new InvalidPaymentDataException("Amount must be greater than 0");
+        }
+        if (orderId == null || userId == null) {
+            throw new InvalidPaymentDataException("Order ID and User ID are required");
+        }
         try {
             return ResponseEntity.ok(paymentService.createRazorpayOrder(orderId, userId, amount));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+            throw new PaymentProcessingException("Failed to create order: " + e.getMessage());
         }
     }
     
@@ -47,12 +53,10 @@ public class PaymentController {
     }
     
     @PostMapping("/verify")
-    public ResponseEntity<?> verifyPayment(@RequestBody com.revcart.payment.dto.RazorpayPaymentVerification verification) {
-        try {
-            Payment payment = paymentService.verifyAndUpdatePayment(verification);
-            return ResponseEntity.ok(payment);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
+    public ResponseEntity<Payment> verifyPayment(@RequestBody RazorpayPaymentVerification verification) {
+        if (verification == null || verification.getRazorpayPaymentId() == null || verification.getRazorpaySignature() == null) {
+            throw new InvalidPaymentDataException("Payment verification data is incomplete");
         }
+        return ResponseEntity.ok(paymentService.verifyAndUpdatePayment(verification));
     }
 }

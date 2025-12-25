@@ -1,5 +1,7 @@
 package com.revcart.notification.controller;
 
+import com.revcart.notification.exception.NotificationNotFoundException;
+import com.revcart.notification.exception.NotificationSendException;
 import com.revcart.notification.model.Notification;
 import com.revcart.notification.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,19 +22,17 @@ public class NotificationController {
     
     @PostMapping("/send")
     public Notification sendNotification(@RequestBody java.util.Map<String, Object> request) {
-        try {
-            Notification notification = new Notification();
-            notification.setUserId(Long.valueOf(request.get("userId").toString()));
-            notification.setType(request.get("type").toString());
-            notification.setTitle(request.get("title").toString());
-            notification.setMessage(request.get("message").toString());
-            notification.setRead(false);
-            return notificationService.createNotification(notification);
-        } catch (Exception e) {
-            System.err.println("Error creating notification: " + e.getMessage());
-            e.printStackTrace();
-            throw e;
+        if (!request.containsKey("userId") || !request.containsKey("title") || !request.containsKey("message")) {
+            throw new NotificationSendException("Required fields missing: userId, title, message");
         }
+        
+        Notification notification = new Notification();
+        notification.setUserId(Long.valueOf(request.get("userId").toString()));
+        notification.setType(request.get("type").toString());
+        notification.setTitle(request.get("title").toString());
+        notification.setMessage(request.get("message").toString());
+        notification.setRead(false);
+        return notificationService.createNotification(notification);
     }
     
     @GetMapping("/user/{userId}")

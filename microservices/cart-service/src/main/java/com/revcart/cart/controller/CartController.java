@@ -1,5 +1,7 @@
 package com.revcart.cart.controller;
 
+import com.revcart.cart.exception.CartNotFoundException;
+import com.revcart.cart.exception.InvalidCartOperationException;
 import com.revcart.cart.model.CartItem;
 import com.revcart.cart.service.CartService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,12 @@ public class CartController {
     
     @PostMapping("/{sessionId}/add")
     public CartItem addToCart(@PathVariable String sessionId, @RequestBody CartItem item) {
+        if (item.getQuantity() <= 0) {
+            throw new InvalidCartOperationException("Quantity must be greater than 0");
+        }
+        if (item.getProductId() == null) {
+            throw new InvalidCartOperationException("Product ID is required");
+        }
         return cartService.addToCart(sessionId, item.getProductId(), 
                 item.getProductName(), item.getPrice(), item.getQuantity());
     }
