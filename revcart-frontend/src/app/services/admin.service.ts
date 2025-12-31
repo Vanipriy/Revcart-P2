@@ -14,7 +14,7 @@ export interface DashboardStats {
   providedIn: 'root'
 })
 export class AdminService {
-  private apiUrl = `${environment.apiUrl}/admin`;
+  private apiUrl = `http://localhost:8090/admin`;
 
   constructor(private http: HttpClient) {}
 
